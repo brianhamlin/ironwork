@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171916">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Ironwork: double progression and a guided 20-minute EMOM.">
+  <title>Ironwork</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/ironwork.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead shell">
+    <div class="brand">
+      <img src="./icons/ironwork.svg" width="46" height="46" alt="">
+      <div><div class="wordmark">Ironwork</div><div class="tagline">Strength through consistency.</div></div>
+    </div>
+    <button id="settings-open" class="icon-button" type="button" aria-label="Settings" aria-haspopup="dialog" title="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h7m4 0h5M4 12h3m4 0h9M4 17h10m4 0h2"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+    </button>
+  </header>
+  <main class="shell">
+    <p id="storage-error" class="message error" role="alert" hidden></p>
+    <noscript><p class="message error">Ironwork needs JavaScript to save your sets and run the timer.</p></noscript>
+    <section id="tracker" aria-labelledby="tracker-title">
+      <div class="section-title"><span class="eyebrow">Double progression</span><h1 id="tracker-title">Working sets</h1><p>Build reps first. Add load when all four sets reach the top of the range.</p></div>
+      <div id="exercise-list" class="exercise-list"></div>
+    </section>
+    <section id="workout" aria-labelledby="workout-title" hidden>
+      <div class="section-title"><span class="eyebrow">Every minute on the minute</span><h1 id="workout-title">EMOM workout</h1></div>
+      <div class="timer-panel">
+        <div class="timer-top"><span id="timer-phase" class="eyebrow"></span><span id="timer-minute" class="eyebrow"></span></div>
+        <div id="countdown" class="countdown" role="timer" aria-label="Interval remaining">1:00</div>
+        <div class="prescription" aria-live="polite" aria-atomic="true"><h2 id="current-exercise"></h2><div id="current-target"></div></div>
+        <div class="work-meter"><div><span>Elapsed</span><span id="elapsed">0:00 / 20:00</span></div><progress id="work-progress" aria-label="Workout progress" value="0" max="1200"></progress></div>
+        <div class="upcoming"><span class="eyebrow">Up next</span><span id="next-exercise"></span></div>
+      </div>
+      <div class="work-actions"><button id="timer-action" class="primary" type="button">Start workout</button><button id="end-workout" type="button" hidden>End workout</button></div>
+      <p class="session-note">Starts with 5 seconds to get ready. Working sets stay unchanged.</p>
+    </section>
+  </main>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <div class="shell nav-inner">
+      <button type="button" data-tab="tracker" aria-controls="tracker" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></svg>Tracker</button>
+      <button type="button" data-tab="workout" aria-controls="workout"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M10 3h4m4 4 1.5-1.5M12 9v4l2 1"/></svg>Workout</button>
+    </div>
+  </nav>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="dialog-head"><h2 id="settings-title">Settings</h2><button class="icon-button" type="button" data-close aria-label="Close settings">×</button></div>
+    <label class="sound-setting"><span>Workout sounds</span><input id="sound" type="checkbox"></label>
+    <label class="field">Workout layout<select id="layout"><option value="rounds">Four 5-minute rounds</option><option value="blocks">Kettlebells first (12 min), bodyweight last (8 min)</option></select></label>
+    <p class="hint" id="order-hint"></p>
+    <ol id="order-list" class="order-list" aria-describedby="order-hint"></ol>
+    <section class="backup" aria-labelledby="backup-title">
+      <h3 id="backup-title">Data backup</h3>
+      <div class="backup-actions"><button id="export" type="button">Export JSON</button><button id="import" type="button">Import JSON</button></div>
+      <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      <p id="backup-status" class="hint" role="status" hidden></p>
+    </section>
+  </dialog>
+
+  <dialog id="exercise-dialog" aria-labelledby="edit-title">
+    <div class="dialog-head"><h2 id="edit-title"></h2><button class="icon-button" type="button" data-close aria-label="Close exercise settings">×</button></div>
+    <form id="exercise-form">
+      <p id="edit-hint" class="hint" hidden></p>
+      <label class="field" id="weight-field">Weight (kg)<input id="weight" type="number" inputmode="decimal" step="any" required></label>
+      <label class="field" id="difficulty-field">Bodyweight variation<input id="difficulty" type="text" placeholder="e.g. Feet-elevated push-ups"></label>
+      <div class="target-fields" id="target-fields">
+        <label class="field">Minimum reps<input id="minimum" type="number" inputmode="numeric" min="1" step="1" required></label>
+        <label class="field">Maximum reps<input id="maximum" type="number" inputmode="numeric" min="1" step="1" required></label>
+      </div>
+      <p id="edit-error" class="message error" role="alert" hidden></p>
+      <button class="primary" type="submit" id="edit-submit">Save exercise</button>
+    </form>
+  </dialog>
+</body>
+</html>
